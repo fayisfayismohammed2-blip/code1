@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Weather App</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(to right, #4facfe, #00f2fe);
+        text-align: center;
+        color: white;
+        margin: 0;
+        padding: 0;
+    }
+
+    .container {
+        margin-top: 100px;
+    }
+
+    input {
+        padding: 10px;
+        margin: 10px;
+        border-radius: 5px;
+        border: none;
+    }
+
+    button {
+        padding: 10px 15px;
+        border: none;
+        background: white;
+        color: #333;
+        cursor: pointer;
+        border-radius: 5px;
+        margin: 5px;
+    }
+
+    button:hover {
+        background: #ddd;
+    }
+
+    #weatherResult {
+        margin-top: 20px;
+        font-size: 18px;
+    }
+</style>
+
+</head>
+<body>
+
+<div class="container">
+    <h1>🌦️ Weather App</h1>
+
+    <button onclick="getLocationWeather()">📍 Use My Location</button>
+    <br>
+
+    <input type="text" id="cityInput" placeholder="Enter city name">
+    <button onclick="getWeatherByCity()">🔍 Search</button>
+
+    <div id="weatherResult"></div>
+</div>
+
+<script>
+const apiKey = "YOUR_API_KEY";
+
+// Get weather by city
+function getWeatherByCity() {
+    const city = document.getElementById("cityInput").value;
+
+    if (!city) {
+        alert("Please enter a city name");
+        return;
+    }
+
+    fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.cod !== 200) {
+                alert("City not found");
+                return;
+            }
+            displayWeather(data);
+        })
+        .catch(() => alert("Error fetching data"));
+}
+
+// Get weather using location
+function getLocationWeather() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(position => {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+
+            fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`)
+                .then(res => res.json())
+                .then(data => displayWeather(data));
+        }, () => {
+            alert("Location access denied");
+        });
+    } else {
+        alert("Geolocation not supported");
+    }
+}
+
+// Display weather
+function displayWeather(data) {
+    const result = document.getElementById("weatherResult");
+
+    result.innerHTML = `
+        <h2>${data.name}</h2>
+        <p>🌡️ Temperature: ${data.main.temp} °C</p>
+        <p>☁️ Condition: ${data.weather[0].description}</p>
+        <p>💧 Humidity: ${data.main.humidity}%</p>
+        <p>🌬️ Wind Speed: ${data.wind.speed} m/s</p>
+    `;
+}
+</script>
+
+</body>
+</html>
